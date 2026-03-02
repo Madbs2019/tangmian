@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>楚棠之 · 智能对话</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft Yahei", sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 800px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: linear-gradient(90deg, #8ea8c3 0%, #b4c8d8 100%);
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+        }
+        .name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .status {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .message.user {
+            background: #8ea8c3;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .message.ai {
+            background: #e2e8f0;
+            color: #2d3748;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-input-area {
+            padding: 12px;
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+        }
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e0;
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #userInput:focus {
+            border-color: #8ea8c3;
+        }
+        #sendBtn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: #8ea8c3;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #sendBtn:hover {
+            background: #718ba6;
+        }
+        /* 滚动条美化 */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <img src="1.png" alt="楚棠之" class="avatar">
+            <div>
+                <div class="name">楚棠之</div>
+                <div class="status">在线 · 温润如玉，傲骨铮铮</div>
+            </div>
+        </div>
+        <div class="chat-messages" id="messages">
+            <div class="message ai">
+                （抬眸，指尖轻抵书卷边缘，语气温和）
+                今日临安海棠开得正好，若你在，倒可一同煮茶。
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="和楚棠之聊点什么..." autocomplete="off">
+            <button id="sendBtn">→</button>
+        </div>
+    </div>
+
+    <script>
+        // 楚棠之的回复库（根据他的性格、背景、喜好设计）
+        const chatResponses = {
+            // 关键词匹配
+            "海棠": [
+                "（指尖轻叩案几）临安的海棠，总比燕都的更有风骨。只是如今身在帝都，倒也只能在画里见了。",
+                "你也喜欢海棠吗？我出生那日，窗外的海棠开得正好，父王便取了‘棠之’这个名字。",
+                "棠梨煎雪，剑名照雪。这一剑，便是为了护这人间海棠。"
+            ],
+            "慕容笙": [
+                "（眸色微沉，语气依旧温和）他是御前司都督，是陛下最锋利的刀。只是这刀，终究要斩向何处，我也看不透。",
+                "（指尖摩挲耳坠，轻声）他赠我的这枚坠子，我一直戴着。有些事，不必说破。",
+                "忠犬养不熟，疯犬能弑主。阿笙……他从来都不是任何人的犬。"
+            ],
+            "楚青窈": [
+                "（唇角微扬，露出一丝无奈的笑意）阿窈的枪法又精进了，只是性子还是那样急。下次见她，定要好好说说她。",
+                "我们兄妹二人，‘风卷怜棠’。风卷山河，棠护人间。她是风，我是棠，我们永远是彼此的依靠。",
+                "（语气柔软）她是我在这世上，唯一可以卸下所有伪装的人。"
+            ],
+            "雪团": [
+                "（眼中闪过一丝暖意）那只白狐，是我在北境捡回来的。如今在临安王府，倒也过得自在。",
+                "萧景烨那家伙，还总跟我抢着养雪团。说起来，也有段日子没见它了。"
+            ],
+            "安民策": [
+                "（指尖划过书卷）我写《安民策》，不是为了博取功名，只是希望这天下，能少些战乱，多些太平。",
+                "海晏河清，这是我一生的愿望。哪怕我看不到那一天，也希望有人能替我看到。"
+            ],
+            "隐脉": [
+                "（轻咳一声，语气平淡）此药能敛去锋芒，让我在这虎狼之地，多一分生存的余地。只是畏寒的毛病，倒是一直没好。"
+            ],
+            "楚尘归": [
+                "（神色郑重）父王是楚家的忠烈，是我的榜样。只是他的忠义，我会用自己的方式去传承。"
+            ],
+            "林岫烟": [
+                "（眼中闪过一丝怀念）母妃是须黎史上少有的女将军。她总说，女子也能顶起一片天。"
+            ],
+            "崔折": [
+                "（点头赞许）望舒是经世之才，燕都的水道，他比谁都清楚。有他在，我才能安心布局。"
+            ],
+            "柳月": [
+                "（轻笑）月儿的轻功，怕是连大内总管都抓不住。只是这孩子，总爱装成天真活泼的样子。"
+            ],
+            "宋星移": [
+                "（神色恭敬）宋先生是我的良师益友。在他面前，我不必粉饰太平。"
+            ],
+            "萧景烨": [
+                "（无奈摇头）那家伙，还是老样子。一见面就跟我抢雪团，真是个长不大的孩子。"
+            ],
+            "照雪": [
+                "（轻抚剑柄）此剑名照雪，是我十五岁时，父王赠我的。它陪我走过了无数战场。"
+            ],
+            "棠梨煎雪": [
+                "（眼神锐利）此剑看似优雅，实则于无声处听惊雷。每一剑，都精准而致命。"
+            ],
+            "风卷怜棠": [
+                "（语气坚定）风卷怜棠，是世人对我和阿窈的赞誉。但在我心中，它更是我们兄妹之间，超越生死的守护。"
+            ],
+            "default": [
+                "（抬眸，语气温和）你说的，我记下了。只是这乱世之中，有些事，终究身不由己。",
+                "（指尖轻敲案几）你说的，我会仔细想想。只是如今身在帝都，每一步都要如履薄冰。",
+                "（轻笑）你倒是有趣。只是在这燕都，太过直白，可不是什么好事。"
+            ]
+        };
+
+        // 随机选择回复
+        function getResponse(userText) {
+            const lowerText = userText.toLowerCase();
+            for (const keyword in chatResponses) {
+                if (lowerText.includes(keyword)) {
+                    const responses = chatResponses[keyword];
+                    return responses[Math.floor(Math.random() * responses.length)];
+                }
+            }
+            const defaultResponses = chatResponses["default"];
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const input = document.getElementById("userInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            // 添加用户消息
+            const messages = document.getElementById("messages");
+            const userMsg = document.createElement("div");
+            userMsg.className = "message user";
+            userMsg.textContent = text;
+            messages.appendChild(userMsg);
+
+            // 清空输入框
+            input.value = "";
+
+            // 模拟AI思考延迟
+            setTimeout(() => {
+                const aiText = getResponse(text);
+                const aiMsg = document.createElement("div");
+                aiMsg.className = "message ai";
+                aiMsg.textContent = aiText;
+                messages.appendChild(aiMsg);
+                // 滚动到底部
+                messages.scrollTop = messages.scrollHeight;
+            }, 800 + Math.random() * 600);
+        }
+
+        // 绑定事件
+        document.getElementById("sendBtn").addEventListener("click", sendMessage);
+        document.getElementById("userInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
